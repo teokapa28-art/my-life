@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MY LIFE</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101010;color:white;font-family:Arial;padding:22px}
+header{text-align:center;padding:25px 5px}
+h1{font-size:38px;color:#ffd400;margin:5px}
+header p{color:#aaa;letter-spacing:3px;font-size:12px}
+.dashboard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;max-width:750px;margin:auto}
+.item,.card{background:#202020;border:1px solid #383838;border-radius:15px;padding:20px}
+.item{cursor:pointer}.item:hover{border-color:#ffd400}
+.icon{font-size:30px;margin-bottom:15px}
+.item h2{font-size:15px;color:#ffd400;margin:0 0 7px}
+.item p{font-size:12px;color:#aaa;margin:0}
+#page{display:none;max-width:750px;margin:20px auto}
+.card{margin:15px 0}
+h2,h3{color:#ffd400}
+input,textarea,button,select{width:100%;padding:13px;margin:7px 0;border-radius:8px;font-size:15px}
+input,textarea,select{background:#303030;color:white;border:1px solid #444}
+button{background:#ffd400;color:#111;border:0;font-weight:bold;cursor:pointer}
+.back{width:auto;padding:12px 20px}
+.entry{background:#303030;border-radius:9px;padding:12px;margin:9px 0}
+.entry button{margin-top:8px}
+.photo{width:100%;max-height:300px;object-fit:contain;border-radius:8px;margin-top:8px}
+small{color:#aaa}
+.day-title{color:#ffd400;border-bottom:1px solid #444;padding-bottom:8px}
+@media(max-width:450px){body{padding:14px}.item{padding:16px}}
+</style>
+
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#101010">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MY LIFE">
+<link rel="apple-touch-icon" href="./icon-192.png">
+
+</head>
+<body>
+<header><h1>MY LIFE.</h1><p>PERSONAL DASHBOARD</p></header>
+
+<main class="dashboard" id="dashboard">
+<div class="item" onclick="openPage('CORE AI')"><div class="icon">🤖</div><h2>CORE AI</h2><p>Personal assistant</p></div>
+<div class="item" onclick="openPage('GYM PROGRESS')"><div class="icon">💪</div><h2>GYM PROGRESS</h2><p>Training & progress</p></div>
+<div class="item" onclick="openPage('NUTRITION')"><div class="icon">🥗</div><h2>NUTRITION</h2><p>Food & hydration</p></div>
+<div class="item" onclick="openPage('SCHEDULE')"><div class="icon">📅</div><h2>SCHEDULE</h2><p>Daily planning</p></div>
+<div class="item" onclick="openPage('STUDY')"><div class="icon">📚</div><h2>STUDY</h2><p>Lessons & studying</p></div>
+<div class="item" onclick="openPage('FINANCES')"><div class="icon">💰</div><h2>FINANCES</h2><p>Income & expenses</p></div>
+</main>
+
+<section id="page">
+<button class="back" onclick="goBack()">← BACK</button>
+<h2 id="pageTitle"></h2>
+
+<div id="gym" style="display:none">
+<div class="card"><h3>📊 WEIGHT TRACKER</h3><input id="weight" type="number" step="0.1" placeholder="Βάρος σε kg"><input id="weightDate" type="date"><button onclick="addWeight()">SAVE WEIGHT</button><div id="weightList"></div></div>
+<div class="card"><h3>🏋️ WORKOUT LOG</h3><input id="exercise" placeholder="Άσκηση"><input id="sets" type="number" placeholder="Σετ"><input id="reps" type="number" placeholder="Επαναλήψεις"><input id="kg" type="number" step="0.5" placeholder="Κιλά"><input id="workoutDate" type="date"><button onclick="addWorkout()">SAVE WORKOUT</button><div id="workoutList"></div></div>
+<div class="card"><h3>📸 PROGRESS PHOTOS</h3><input id="photoDate" type="date"><input id="photos" type="file" accept="image/*" multiple><button onclick="addPhotos()">SAVE PHOTOS</button><div id="gallery"></div></div>
+<div class="card"><h3>📝 TRAINING NOTES</h3><textarea id="notes" rows="4" placeholder="Γράψε τις σημειώσεις σου..."></textarea><button onclick="saveNotes()">SAVE NOTES</button></div>
+</div>
+
+<div id="other" style="display:none">
+<div id="nutritionModule" style="display:none">
+<div class="card"><h3>🍽️ DAILY MEALS</h3><input id="foodName" placeholder="Όνομα γεύματος / τροφίμου"><input id="foodCalories" type="number" placeholder="Θερμίδες"><input id="foodProtein" type="number" placeholder="Πρωτεΐνη (g)"><input id="foodCarbs" type="number" placeholder="Υδατάνθρακες (g)"><input id="foodFat" type="number" placeholder="Λιπαρά (g)"><button onclick="addFood()">ADD MEAL</button><div id="foodList"></div></div>
+<div class="card"><h3>📊 DAILY STATISTICS</h3><p>🔥 Θερμίδες: <b id="totalCalories">0</b></p><p>💪 Πρωτεΐνη: <b id="totalProtein">0</b> g</p><p>🍚 Υδατάνθρακες: <b id="totalCarbs">0</b> g</p><p>🥑 Λιπαρά: <b id="totalFat">0</b> g</p></div>
+<div class="card"><h3>💧 WATER TRACKER</h3><input id="waterAmount" type="number" placeholder="Νερό σε ml"><button onclick="addWater()">ADD WATER</button><p>Συνολικό νερό: <b id="totalWater">0</b> ml</p></div>
+</div>
+
+<div id="studyModule" style="display:none">
+<div class="card"><h3>📊 STUDY STATISTICS</h3><p>📚 Μαθήματα: <b id="statSubjects">0</b></p><p>⏱️ Συνολικές ώρες: <b id="statHours">0</b></p><p>✅ Ολοκληρωμένες εργασίες: <b id="statDone">0</b></p><p>📌 Εκκρεμείς εργασίες: <b id="statPending">0</b></p></div>
+<div class="card"><h3>📈 WEEKLY PROGRESS</h3><p>Ώρες διαβάσματος ανά ημέρα</p><div id="weeklyChart"></div><h3 id="weeklyTotal">0 ώρες αυτή την εβδομάδα</h3></div>
+<div class="card"><h3>📚 MY SUBJECTS</h3><input id="subjectName" placeholder="Όνομα μαθήματος"><button onclick="addSubject()">ADD SUBJECT</button><div id="subjectList"></div></div>
+<div class="card"><h3>📝 TASK MANAGER</h3><input id="taskName" placeholder="Τι έχεις να διαβάσεις;"><input id="taskDate" type="date"><select id="taskPriority"><option value="High">🔴 HIGH</option><option value="Medium" selected>🟡 MEDIUM</option><option value="Low">🟢 LOW</option></select><button onclick="addTask()">ADD TASK</button><div id="taskList"></div></div>
+<div class="card"><h3>⏱️ STUDY HOURS</h3><input id="studyHours" type="number" step="0.5" placeholder="Ώρες διαβάσματος"><input id="studyDate" type="date"><button onclick="addStudyHours()">SAVE HOURS</button><div id="hoursList"></div></div>
+<div class="card"><h3>📅 WEEKLY SCHEDULE</h3><input id="scheduleDay" placeholder="Ημέρα (π.χ. Δευτέρα)"><input id="scheduleTime" placeholder="Ώρα (π.χ. 18:00)"><input id="scheduleLesson" placeholder="Μάθημα"><button onclick="addSchedule()">ADD TO SCHEDULE</button><div id="scheduleList"></div></div>
+</div>
+
+<div id="dailyScheduleModule" style="display:none">
+<div class="card"><h3>📅 MY WEEKLY SCHEDULE</h3><label>DAY</label><select id="dailyDay"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select><label>START TIME</label><input type="time" id="dailyStart"><label>END TIME</label><input type="time" id="dailyEnd"><label>ACTIVITY</label><input id="dailyActivity" placeholder="Gym, Study, Work..."><label>CATEGORY</label><select id="dailyCategory"><option>GYM</option><option>STUDY</option><option>WORK</option><option>PERSONAL</option><option>OTHER</option></select><button onclick="addDailySchedule()">+ ADD ACTIVITY</button></div>
+<div class="card"><h3>📋 WEEKLY ACTIVITIES</h3><div id="dailyScheduleList"></div></div>
+</div>
+
+<div id="financeModule" style="display:none">
+<div class="card"><h3>💰 MY BALANCE</h3><p>Συνολικά έσοδα: <b id="financeTotalIncome">0,00 €</b></p><p>Συνολικά έξοδα: <b id="financeTotalExpenses">0,00 €</b></p><h2>Υπόλοιπο: <span id="financeBalance">0,00 €</span></h2></div>
+<div class="card"><h3>➕ ADD TRANSACTION</h3><label>ΤΥΠΟΣ ΚΙΝΗΣΗΣ</label><select id="financeType"><option value="income">Έσοδο (+)</option><option value="expense">Έξοδο (-)</option></select><label>ΠΕΡΙΓΡΑΦΗ</label><input id="financeName" placeholder="π.χ. Μισθός, φαγητό..."><label>ΠΟΣΟ (€)</label><input id="financeAmount" type="number" min="0.01" step="0.01" placeholder="π.χ. 50"><label>ΚΑΤΗΓΟΡΙΑ</label><select id="financeCategory"><option>Μισθός</option><option>Χαρτζιλίκι</option><option>Δώρο</option><option>Άλλο έσοδο</option><option>Φαγητό</option><option>Μετακινήσεις</option><option>Αγορές</option><option>Διασκέδαση</option><option>Λογαριασμοί</option><option>Άλλο έξοδο</option></select><label>ΗΜΕΡΟΜΗΝΙΑ</label><input id="financeDate" type="date"><button onclick="addFinanceTransaction()">SAVE TRANSACTION</button></div>
+<div class="card"><h3>📊 MONTHLY STATISTICS</h3><label>ΕΠΙΛΟΓΗ ΜΗΝΑ</label><input id="financeMonth" type="month" onchange="showFinances()"><p>Έσοδα μήνα: <b id="financeMonthIncome">0,00 €</b></p><p>Έξοδα μήνα: <b id="financeMonthExpenses">0,00 €</b></p><h3>Καθαρή διαφορά: <span id="financeMonthBalance">0,00 €</span></h3></div>
+<div class="card"><h3>📋 TRANSACTION HISTORY</h3><div id="financeList"></div></div>
+</div>
+</div>
+</section>
+
+<script>
+const getData=k=>JSON.parse(localStorage.getItem(k)||"[]");
+const saveData=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+
+function openPage(name){
+ document.getElementById("dashboard").style.display="none";
+ document.getElementById("page").style.display="block";
+ document.getElementById("pageTitle").textContent=name;
+ document.getElementById("gym").style.display=name==="GYM PROGRESS"?"block":"none";
+ document.getElementById("other").style.display=name==="GYM PROGRESS"?"none":"block";
+ document.getElementById("studyModule").style.display=name==="STUDY"?"block":"none";
+ document.getElementById("nutritionModule").style.display=name==="NUTRITION"?"block":"none";
+ document.getElementById("dailyScheduleModule").style.display=name==="SCHEDULE"?"block":"none";
+ document.getElementById("financeModule").style.display=name==="FINANCES"?"block":"none";
+ if(name==="GYM PROGRESS")showAll();
+ if(name==="STUDY"){showSubjects();showTasks();showHours();showSchedule();updateStats();showWeeklyChart();}
+ if(name==="NUTRITION")showNutrition();
+ if(name==="SCHEDULE")showDailySchedule();
+ if(name==="FINANCES")showFinances();
+}
+function goBack(){document.getElementById("dashboard").style.display="grid";document.getElementById("page").style.display="none";}
+
+// GYM
+function addWeight(){let w=document.getElementById("weight").value,d=document.getElementById("weightDate").value;if(!w||!d)return alert("Συμπλήρωσε βάρος και ημερομηνία");let a=getData("weights");a.push({w,d});saveData("weights",a);document.getElementById("weight").value="";showWeights();}
+function showWeights(){let a=getData("weights");document.getElementById("weightList").innerHTML=a.slice().reverse().map((x,i)=>`<div class="entry">${x.d} — <b>${x.w} kg</b><button onclick="deleteWeight(${a.length-1-i})">DELETE</button></div>`).join("");}
+function deleteWeight(i){let a=getData("weights");a.splice(i,1);saveData("weights",a);showWeights();}
+function addWorkout(){let e=document.getElementById("exercise").value,s=document.getElementById("sets").value,r=document.getElementById("reps").value,k=document.getElementById("kg").value,d=document.getElementById("workoutDate").value;if(!e||!s||!r||!k||!d)return alert("Συμπλήρωσε όλα τα στοιχεία");let a=getData("workouts");a.push({e,s,r,k,d});saveData("workouts",a);["exercise","sets","reps","kg"].forEach(id=>document.getElementById(id).value="");showWorkouts();}
+function showWorkouts(){let a=getData("workouts");document.getElementById("workoutList").innerHTML=a.slice().reverse().map((x,i)=>`<div class="entry"><b>${x.e}</b><br>${x.d}<br>${x.s} σετ × ${x.r} επαναλήψεις — ${x.k} kg<button onclick="deleteWorkout(${a.length-1-i})">DELETE</button></div>`).join("");}
+function deleteWorkout(i){let a=getData("workouts");a.splice(i,1);saveData("workouts",a);showWorkouts();}
+function addPhotos(){let files=[...document.getElementById("photos").files],d=document.getElementById("photoDate").value;if(!files.length||!d)return alert("Επίλεξε φωτογραφίες και ημερομηνία");let a=getData("photos"),valid=files.filter(f=>f.type.startsWith("image/"));if(!valid.length)return alert("Επίλεξε έγκυρες εικόνες");let remaining=valid.length;valid.forEach(file=>{let reader=new FileReader();reader.onload=()=>{a.push({d,src:reader.result});remaining--;if(remaining===0){try{saveData("photos",a);showPhotos();alert("Οι φωτογραφίες αποθηκεύτηκαν!");}catch(e){alert("Δεν υπάρχει αρκετός χώρος αποθήκευσης. Δοκίμασε λιγότερες φωτογραφίες.");}}};reader.readAsDataURL(file);});}
+function showPhotos(){let a=getData("photos");document.getElementById("gallery").innerHTML=a.map((x,i)=>`<div class="entry">${x.d}<br><img class="photo" src="${x.src}"><button onclick="deletePhoto(${i})">DELETE</button></div>`).join("");}
+function deletePhoto(i){let a=getData("photos");a.splice(i,1);saveData("photos",a);showPhotos();}
+function saveNotes(){localStorage.setItem("gymNotes",document.getElementById("notes").value);alert("Οι σημειώσεις αποθηκεύτηκαν!");}
+function showAll(){showWeights();showWorkouts();showPhotos();document.getElementById("notes").value=localStorage.getItem("gymNotes")||"";}
+document.getElementById("weightDate").valueAsDate=new Date();document.getElementById("photoDate").valueAsDate=new Date();document.getElementById("workoutDate").valueAsDate=new Date();
+
+// STUDY
+function addSubject(){const name=document.getElementById("subjectName").value.trim();if(!name)return alert("Γράψε ένα μάθημα");let a=getData("subjects");a.push(name);saveData("subjects",a);document.getElementById("subjectName").value="";showSubjects();}
+function showSubjects(){let a=getData("subjects");document.getElementById("subjectList").innerHTML=a.map((x,i)=>`<div class="entry">${x}<button onclick="deleteSubject(${i})">DELETE</button></div>`).join("");}
+function deleteSubject(i){let a=getData("subjects");a.splice(i,1);saveData("subjects",a);showSubjects();}
+function addTask(){const name=document.getElementById("taskName").value.trim(),date=document.getElementById("taskDate").value,priority=document.getElementById("taskPriority").value;if(!name||!date)return alert("Συμπλήρωσε εργασία και ημερομηνία");let a=getData("tasks");a.push({name,date,priority,done:false});saveData("tasks",a);document.getElementById("taskName").value="";showTasks();updateStats();}
+function showTasks(){let a=getData("tasks"),today=new Date();today.setHours(0,0,0,0);document.getElementById("taskList").innerHTML=a.map((x,i)=>{const deadline=new Date(x.date+"T00:00:00"),diff=Math.round((deadline-today)/86400000),status=x.done?"🟢 COMPLETED":diff<0?"🔴 OVERDUE":diff<=2?"🟡 DUE SOON":"📘 UPCOMING",color=x.done?"#44cc77":diff<0?"#ff4444":diff<=2?"#ffd400":"#4488ff";return `<div class="entry" style="border-left:4px solid ${color}"><label><input type="checkbox" style="width:auto" ${x.done?"checked":""} onchange="toggleTask(${i})">${x.name}</label><br><small>${x.date}</small><br><b>${status}</b><br><b>Priority: ${x.priority||"Medium"}</b><button onclick="deleteTask(${i})">DELETE</button></div>`;}).join("");}
+function toggleTask(i){let a=getData("tasks");a[i].done=!a[i].done;saveData("tasks",a);showTasks();updateStats();}
+function deleteTask(i){let a=getData("tasks");a.splice(i,1);saveData("tasks",a);showTasks();updateStats();}
+function addStudyHours(){const hours=Number(document.getElementById("studyHours").value),date=document.getElementById("studyDate").value;if(!hours||hours<=0||!date)return alert("Συμπλήρωσε ώρες και ημερομηνία");let a=getData("studyHoursData");a.push({hours,date});saveData("studyHoursData",a);document.getElementById("studyHours").value="";showHours();showWeeklyChart();updateStats();}
+function showHours(){let a=getData("studyHoursData");document.getElementById("hoursList").innerHTML=a.slice().reverse().map(x=>`<div class="entry">${x.date} — <b>${x.hours} ώρες</b></div>`).join("");}
+function addSchedule(){const day=document.getElementById("scheduleDay").value.trim(),time=document.getElementById("scheduleTime").value.trim(),lesson=document.getElementById("scheduleLesson").value.trim();if(!day||!time||!lesson)return alert("Συμπλήρωσε όλα τα στοιχεία");let a=getData("studySchedule");a.push({day,time,lesson});saveData("studySchedule",a);showSchedule();}
+function showSchedule(){let a=getData("studySchedule");document.getElementById("scheduleList").innerHTML=a.map((x,i)=>`<div class="entry"><b>${x.day}</b> — ${x.time}<br>${x.lesson}<button onclick="deleteSchedule(${i})">DELETE</button></div>`).join("");}
+function deleteSchedule(i){let a=getData("studySchedule");a.splice(i,1);saveData("studySchedule",a);showSchedule();}
+function updateStats(){const subjects=getData("subjects"),tasks=getData("tasks"),hours=getData("studyHoursData");document.getElementById("statSubjects").textContent=subjects.length;document.getElementById("statHours").textContent=hours.reduce((sum,x)=>sum+Number(x.hours),0);document.getElementById("statDone").textContent=tasks.filter(x=>x.done).length;document.getElementById("statPending").textContent=tasks.filter(x=>!x.done).length;}
+function showWeeklyChart(){const data=getData("studyHoursData"),today=new Date();today.setHours(0,0,0,0);const days=[];for(let i=6;i>=0;i--){const date=new Date(today);date.setDate(today.getDate()-i);const key=date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0"),total=data.filter(x=>x.date===key).reduce((sum,x)=>sum+Number(x.hours),0);days.push({label:date.toLocaleDateString("el-GR",{weekday:"short"}),hours:total});}const max=Math.max(1,...days.map(x=>x.hours));document.getElementById("weeklyChart").innerHTML=days.map(x=>`<div style="margin:12px 0"><div style="display:flex;justify-content:space-between"><b>${x.label}</b><span>${x.hours} ώρες</span></div><div style="background:#383838;height:13px;border-radius:10px"><div style="background:#ffd400;width:${x.hours/max*100}%;height:13px;border-radius:10px"></div></div></div>`).join("");const total=days.reduce((sum,x)=>sum+x.hours,0);document.getElementById("weeklyTotal").textContent=total+" ώρες τις τελευταίες 7 ημέρες";}
+
+// NUTRITION
+function addFood(){const name=document.getElementById("foodName").value.trim(),calories=Number(document.getElementById("foodCalories").value),protein=Number(document.getElementById("foodProtein").value),carbs=Number(document.getElementById("foodCarbs").value),fat=Number(document.getElementById("foodFat").value);if(!name||calories<0||protein<0||carbs<0||fat<0||["foodCalories","foodProtein","foodCarbs","foodFat"].some(id=>document.getElementById(id).value===""))return alert("Συμπλήρωσε σωστά όλα τα στοιχεία");let a=getData("nutritionFoods"),date=new Date().toLocaleDateString("en-CA");a.push({name,calories,protein,carbs,fat,date});saveData("nutritionFoods",a);["foodName","foodCalories","foodProtein","foodCarbs","foodFat"].forEach(id=>document.getElementById(id).value="");showNutrition();}
+function addWater(){const amount=Number(document.getElementById("waterAmount").value);if(!amount||amount<=0)return alert("Συμπλήρωσε ποσότητα νερού");let a=getData("nutritionWater"),date=new Date().toLocaleDateString("en-CA");a.push({amount,date});saveData("nutritionWater",a);document.getElementById("waterAmount").value="";showNutrition();}
+function showNutrition(){const date=new Date().toLocaleDateString("en-CA"),foods=getData("nutritionFoods").filter(x=>x.date===date),water=getData("nutritionWater").filter(x=>x.date===date);document.getElementById("foodList").innerHTML=foods.map((x,i)=>`<div class="entry"><b>${x.name}</b><br>🔥 ${x.calories} kcal<br>💪 Πρωτεΐνη: ${x.protein}g<br>🍚 Υδατάνθρακες: ${x.carbs}g<br>🥑 Λιπαρά: ${x.fat}g<button onclick="deleteFood(${i})">DELETE</button></div>`).join("");document.getElementById("totalCalories").textContent=foods.reduce((s,x)=>s+Number(x.calories),0);document.getElementById("totalProtein").textContent=foods.reduce((s,x)=>s+Number(x.protein),0);document.getElementById("totalCarbs").textContent=foods.reduce((s,x)=>s+Number(x.carbs),0);document.getElementById("totalFat").textContent=foods.reduce((s,x)=>s+Number(x.fat),0);document.getElementById("totalWater").textContent=water.reduce((s,x)=>s+Number(x.amount),0);}
+function deleteFood(i){const date=new Date().toLocaleDateString("en-CA");let all=getData("nutritionFoods"),today=all.filter(x=>x.date===date),item=today[i];all.splice(all.indexOf(item),1);saveData("nutritionFoods",all);showNutrition();}
+
+// DAILY SCHEDULE
+function addDailySchedule(){const day=document.getElementById("dailyDay").value,start=document.getElementById("dailyStart").value,end=document.getElementById("dailyEnd").value,activity=document.getElementById("dailyActivity").value.trim(),category=document.getElementById("dailyCategory").value;if(!start||!end||!activity)return alert("Συμπλήρωσε όλα τα στοιχεία");if(end<=start)return alert("Η ώρα λήξης πρέπει να είναι μετά την έναρξη");let a=getData("dailySchedule");a.push({day,start,end,activity,category,done:false});saveData("dailySchedule",a);document.getElementById("dailyActivity").value="";document.getElementById("dailyStart").value="";document.getElementById("dailyEnd").value="";showDailySchedule();}
+function showDailySchedule(){const days=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],a=getData("dailySchedule");document.getElementById("dailyScheduleList").innerHTML=days.map(day=>{const items=a.map((x,i)=>({...x,index:i})).filter(x=>x.day===day).sort((x,y)=>x.start.localeCompare(y.start));return `<div class="entry"><h3 class="day-title">${day}</h3>${items.length?items.map(x=>`<div class="entry" style="border-left:3px solid ${x.done?"#44cc77":"#ffd400"}"><b>${x.start} - ${x.end}</b><br>${x.activity}<br><small>${x.category}</small><br><label><input type="checkbox" style="width:auto" ${x.done?"checked":""} onchange="toggleDailySchedule(${x.index})">Completed</label><button onclick="deleteDailySchedule(${x.index})">DELETE</button></div>`).join(""):"<small>No activities yet</small>"}</div>`;}).join("");}
+function toggleDailySchedule(i){let a=getData("dailySchedule");a[i].done=!a[i].done;saveData("dailySchedule",a);showDailySchedule();}
+function deleteDailySchedule(i){let a=getData("dailySchedule");a.splice(i,1);saveData("dailySchedule",a);showDailySchedule();}
+
+// FINANCES
+function financeMoney(value){return Number(value).toLocaleString("el-GR",{minimumFractionDigits:2,maximumFractionDigits:2})+" €";}
+function financeDateToday(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function financeEscape(value){return String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));}
+function addFinanceTransaction(){const type=document.getElementById("financeType").value,name=document.getElementById("financeName").value.trim(),amount=Number(document.getElementById("financeAmount").value),category=document.getElementById("financeCategory").value,date=document.getElementById("financeDate").value;if(!name||!date||!Number.isFinite(amount)||amount<=0)return alert("Συμπλήρωσε σωστά όλα τα στοιχεία");let a=getData("financeTransactions");a.push({type,name,amount,category,date});saveData("financeTransactions",a);document.getElementById("financeName").value="";document.getElementById("financeAmount").value="";showFinances();alert("Η κίνηση αποθηκεύτηκε!");}
+function showFinances(){const all=getData("financeTransactions"),monthInput=document.getElementById("financeMonth");if(!monthInput.value)monthInput.value=financeDateToday().slice(0,7);const selectedMonth=monthInput.value;const income=all.filter(x=>x.type==="income").reduce((sum,x)=>sum+Number(x.amount),0),expenses=all.filter(x=>x.type==="expense").reduce((sum,x)=>sum+Number(x.amount),0);document.getElementById("financeTotalIncome").textContent=financeMoney(income);document.getElementById("financeTotalExpenses").textContent=financeMoney(expenses);document.getElementById("financeBalance").textContent=financeMoney(income-expenses);const monthly=all.filter(x=>x.date.startsWith(selectedMonth)),monthIncome=monthly.filter(x=>x.type==="income").reduce((sum,x)=>sum+Number(x.amount),0),monthExpenses=monthly.filter(x=>x.type==="expense").reduce((sum,x)=>sum+Number(x.amount),0);document.getElementById("financeMonthIncome").textContent=financeMoney(monthIncome);document.getElementById("financeMonthExpenses").textContent=financeMoney(monthExpenses);document.getElementById("financeMonthBalance").textContent=financeMoney(monthIncome-monthExpenses);const items=all.map((x,i)=>({...x,index:i})).filter(x=>x.date.startsWith(selectedMonth)).sort((a,b)=>b.date.localeCompare(a.date));document.getElementById("financeList").innerHTML=items.length?items.map(x=>`<div class="entry"><b>${financeEscape(x.name)}</b><br><small>${financeEscape(x.date)} — ${financeEscape(x.category)}</small><h3 style="color:${x.type==="income"?"#44cc77":"#ff5555"}">${x.type==="income"?"+":"-"}${financeMoney(x.amount)}</h3><button onclick="deleteFinanceTransaction(${x.index})">DELETE</button></div>`).join(""):"<small>Δεν υπάρχουν κινήσεις για αυτόν τον μήνα.</small>";}
+function deleteFinanceTransaction(i){if(!confirm("Θέλεις σίγουρα να διαγράψεις αυτή την κίνηση;"))return;let a=getData("financeTransactions");a.splice(i,1);saveData("financeTransactions",a);showFinances();}
+document.getElementById("financeDate").value=financeDateToday();
+</script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(err => {
+      console.log("Service worker registration failed:", err);
+    });
+  });
+}
+</script>
+
+</body>
+</html>
